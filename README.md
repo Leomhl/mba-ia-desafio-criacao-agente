@@ -26,6 +26,8 @@ morador ── HTTP ──> aurora/api.py ──> aurora/conversa.py (Runner + s
 
 Todos usam `gemini-3.5-flash-lite`. O fluxo completo do avaliador faz algumas dezenas de chamadas, e no projeto usado no desenvolvimento, de nível gratuito, o `gemini-3.6-flash` tinha limite de 20 requisições por dia e parou no meio. O `gemini-3.5-flash-lite` completou o fluxo, com mediana de cerca de 2 s por mensagem. Para trocar, use `AURORA_MODELO`.
 
+**Mensagem atual.** Depois da transferência, o especialista às vezes respondia a uma mensagem antiga do histórico. A função `_destacar_mensagem_atual`, em `aurora/agentes.py`, repete a mensagem atual no fim do pedido ao modelo, sem gravar nada na sessão.
+
 **Dados.** Os arquivos de `dados/` são só lidos. Na primeira subida, reservas e visitantes são copiados para `var/condominio.db`; as sessões ficam em `var/sessoes.db`. A pasta `var/` não é versionada.
 
 **Falha do modelo.** Se o Gemini falhar depois que a tool terminou, a API responde 200 com o resultado da tool. Se falhar antes, responde 503 e nada é gravado.
