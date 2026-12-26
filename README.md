@@ -24,7 +24,7 @@ morador ── HTTP ──> aurora/api.py ──> aurora/conversa.py (Runner + s
 | `especialista_visitantes` | Lista e autoriza visitantes. | Transferência, pelo mesmo motivo. Os dois especialistas podem transferir um para o outro, o que permite tratar uma mensagem com os dois assuntos. |
 | `especialista_regulamento` | Escolhe um capítulo no índice, lê e responde a dúvida. | `AgentTool`. Roda em uma sessão própria, em memória, descartada no fim. Só a resposta volta para a sessão do morador. |
 
-Todos usam `gemini-3.5-flash-lite`. O fluxo completo do avaliador faz algumas dezenas de chamadas, e no projeto usado no desenvolvimento, de nível gratuito, o `gemini-3.6-flash` tinha limite de 20 requisições por dia e parou no meio. O `gemini-3.5-flash-lite` completou o fluxo, com mediana de cerca de 2 s por mensagem. Para trocar, use `AURORA_MODELO`.
+Todos usam `gemini-3.5-flash-lite`. O fluxo completo do avaliador faz algumas dezenas de chamadas, e no projeto usado no desenvolvimento, de nível gratuito, o `gemini-3.6-flash` tinha limite de 20 requisições por dia e parou no meio. O `gemini-3.5-flash-lite` completou o fluxo, com mediana entre 2 s e 7 s por mensagem, conforme a rodada. Para trocar, use `AURORA_MODELO`.
 
 **Mensagem atual.** Depois da transferência, o especialista às vezes respondia a uma mensagem antiga do histórico. A função `_destacar_mensagem_atual`, em `aurora/agentes.py`, repete a mensagem atual no fim do pedido ao modelo, sem gravar nada na sessão.
 
