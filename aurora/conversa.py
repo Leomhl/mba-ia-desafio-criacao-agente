@@ -82,7 +82,7 @@ async def responder_confirmacao(session_id: str, id_confirmacao: str, confirmado
 
 async def _executar(runner: Runner, session_id: str, parte: types.Part) -> dict:
     textos: list[str] = []
-    mensagem_da_tool = ""
+    mensagens_das_tools: list[str] = []
     falhou = False
     try:
         async for evento in runner.run_async(
@@ -92,7 +92,7 @@ async def _executar(runner: Runner, session_id: str, parte: types.Part) -> dict:
             run_config=RunConfig(max_llm_calls=12),
         ):
             for resposta in evento.get_function_responses():
-                mensagem_da_tool = (resposta.response or {}).get("mensagem", mensagem_da_tool)
+                mensagens_das_tools.append((resposta.response or {}).get("mensagem", ""))
             if evento.error_code:
                 falhou = True
             elif evento.is_final_response():
@@ -101,7 +101,7 @@ async def _executar(runner: Runner, session_id: str, parte: types.Part) -> dict:
         log.exception("Falha na execução da sessão %s", session_id)
         falhou = True
 
-    resposta = "\n".join(t for t in textos if t) or mensagem_da_tool
+    resposta = _juntar(textos) or _juntar(mensagens_das_tools)
     # Se uma tool já terminou, o efeito dela vale: o morador recebe o resultado mesmo sem o texto do modelo.
     if falhou and not resposta:
         raise ModeloIndisponivel
@@ -113,6 +113,10 @@ async def _executar(runner: Runner, session_id: str, parte: types.Part) -> dict:
             {"id": id_, "acao": p["acao"], "detalhes": p["detalhes"]} for id_, p in pendentes.items()
         ],
     }
+
+
+def _juntar(textos: list[str]) -> str:
+    return "\n".join(t for t in textos if t)
 
 
 def _texto(evento: Event) -> str:
